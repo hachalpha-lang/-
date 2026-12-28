@@ -30,8 +30,7 @@ class $modify(ScrollMouseDispatcher, CCMouseDispatcher) {
 
                 if (!isEditor || (allowEditor && gameLayer->m_playbackMode == PlaybackMode::Playing)) {
                     if (std::abs(y) > 0.01f) {
-                        // Не копим больше 2 кликов в очереди, чтобы не было задержки после остановки колеса
-                        if (g_queuedClicks < 2) {
+                        if (g_queuedClicks < 3) {
                             g_queuedClicks++;
                         }
                         g_lastScrollTime = Clock::now();
@@ -59,10 +58,11 @@ class $modify(ScrollGameLayer, GJBaseGameLayer) {
         auto now = Clock::now();
         int holdMs = static_cast<int>(Mod::get()->getSettingValue<int64_t>("hold-ms"));
         int releaseMs = static_cast<int>(Mod::get()->getSettingValue<int64_t>("release-ms"));
+        int cycleMs = holdMs + releaseMs;
 
-        // Если колесо не крутили дольше одного цикла + 40 мс, очищаем остаток очереди
+        // Очищаем остаток очереди, если колесико остановилось дольше чем на 1.5 цикла + 25 мс
         auto idleMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - g_lastScrollTime).count();
-        if (!g_isHolding && g_queuedClicks > 0 && idleMs > (holdMs + releaseMs + 40)) {
+        if (!g_isHolding && g_queuedClicks > 0 && idleMs > (cycleMs * 3 / 2 + 25)) {
             g_queuedClicks = 0;
         }
 
@@ -70,15 +70,20 @@ class $modify(ScrollGameLayer, GJBaseGameLayer) {
             return;
         }
 
+        // Защита от накопления дрифта, если игра фризанула дольше чем на один цикл
+        if (now - g_stateEndTime > std::chrono::milliseconds(cycleMs)) {
+            g_stateEndTime = now;
+        }
+
         if (g_isHolding) {
             this->handleButton(false, 1, true);
             g_isHolding = false;
-            g_stateEndTime = now + std::chrono::milliseconds(releaseMs);
+            g_stateEndTime += std::chrono::milliseconds(releaseMs);
         } else if (g_queuedClicks > 0) {
             g_queuedClicks--;
             this->handleButton(true, 1, true);
             g_isHolding = true;
-            g_stateEndTime = now + std::chrono::milliseconds(holdMs);
+            g_stateEndTime += std::chrono::milliseconds(holdMs);
         }
     }
 
