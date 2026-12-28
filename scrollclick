@@ -1,0 +1,44 @@
+{
+    "geode": "6.2.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "custom.scroll_clicking",
+    "name": "Scroll Clicking",
+    "version": "v2.2.0",
+    "developer": "CustomPort",
+    "description": "Click in Geometry Dash using your mouse scroll wheel (GD 2.2091 port).",
+    "settings": {
+        "enabled": {
+            "type": "bool",
+            "name": "Enable Scroll Clicking",
+            "description": "Allows using the mouse wheel to trigger jump inputs.",
+            "default": true
+        },
+        "hold-frames": {
+            "type": "int",
+            "name": "Hold Interval (Frames)",
+            "description": "How many frames the button stays held per scroll tick.",
+            "default": 2,
+            "min": 1,
+            "max": 30
+        },
+        "release-frames": {
+            "type": "int",
+            "name": "Release Interval (Frames)",
+            "description": "How many frames the button stays released before next click.",
+            "default": 2,
+            "min": 1,
+            "max": 30
+        },
+        "work-in-editor": {
+            "type": "bool",
+            "name": "Work in Editor",
+            "description": "Enables scroll clicking during playtesting in the level editor.",
+            "default": true
+        }
+    }
+}
