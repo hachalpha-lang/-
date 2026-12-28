@@ -1,13 +1,24 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/CCMouseDispatcher.hpp>
+#include <chrono>
+#include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
+using Clock = std::chrono::steady_clock;
 
 namespace {
     int g_queuedClicks = 0;
-    int g_timerFrames = 0;
     bool g_isHolding = false;
+    Clock::time_point g_stateEndTime = Clock::now();
+    Clock::time_point g_lastScrollTime = Clock::now();
+
+    void resetState() {
+        g_queuedClicks = 0;
+        g_isHolding = false;
+        g_stateEndTime = Clock::now();
+    }
 }
 
 class $modify(ScrollMouseDispatcher, CCMouseDispatcher) {
@@ -19,7 +30,11 @@ class $modify(ScrollMouseDispatcher, CCMouseDispatcher) {
 
                 if (!isEditor || (allowEditor && gameLayer->m_playbackMode == PlaybackMode::Playing)) {
                     if (std::abs(y) > 0.01f) {
-                        g_queuedClicks++;
+                        // Не копим больше 2 кликов в очереди, чтобы не было задержки после остановки колеса
+                        if (g_queuedClicks < 2) {
+                            g_queuedClicks++;
+                        }
+                        g_lastScrollTime = Clock::now();
                         return true;
                     }
                 }
@@ -36,40 +51,39 @@ class $modify(ScrollGameLayer, GJBaseGameLayer) {
         if (!Mod::get()->getSettingValue<bool>("enabled")) {
             if (g_isHolding) {
                 this->handleButton(false, 1, true);
-                g_isHolding = false;
             }
+            resetState();
+            return;
+        }
+
+        auto now = Clock::now();
+        int holdMs = static_cast<int>(Mod::get()->getSettingValue<int64_t>("hold-ms"));
+        int releaseMs = static_cast<int>(Mod::get()->getSettingValue<int64_t>("release-ms"));
+
+        // Если колесо не крутили дольше одного цикла + 40 мс, очищаем остаток очереди
+        auto idleMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - g_lastScrollTime).count();
+        if (!g_isHolding && g_queuedClicks > 0 && idleMs > (holdMs + releaseMs + 40)) {
             g_queuedClicks = 0;
-            g_timerFrames = 0;
+        }
+
+        if (now < g_stateEndTime) {
             return;
         }
 
-        int holdFrames = static_cast<int>(Mod::get()->getSettingValue<int64_t>("hold-frames"));
-        int releaseFrames = static_cast<int>(Mod::get()->getSettingValue<int64_t>("release-frames"));
-
-        if (g_timerFrames > 0) {
-            g_timerFrames--;
-            if (g_timerFrames == 0) {
-                if (g_isHolding) {
-                    this->handleButton(false, 1, true);
-                    g_isHolding = false;
-                    g_timerFrames = releaseFrames;
-                }
-            }
-            return;
-        }
-
-        if (!g_isHolding && g_queuedClicks > 0) {
+        if (g_isHolding) {
+            this->handleButton(false, 1, true);
+            g_isHolding = false;
+            g_stateEndTime = now + std::chrono::milliseconds(releaseMs);
+        } else if (g_queuedClicks > 0) {
             g_queuedClicks--;
             this->handleButton(true, 1, true);
             g_isHolding = true;
-            g_timerFrames = holdFrames;
+            g_stateEndTime = now + std::chrono::milliseconds(holdMs);
         }
     }
 
     void resetLevelVariables() {
         GJBaseGameLayer::resetLevelVariables();
-        g_queuedClicks = 0;
-        g_timerFrames = 0;
-        g_isHolding = false;
+        resetState();
     }
 };
