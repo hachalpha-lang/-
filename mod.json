@@ -8,31 +8,31 @@
     },
     "id": "custom.scroll_clicking",
     "name": "Scroll Clicking",
-    "version": "v2.2.0",
+    "version": "v2.3.0",
     "developer": "CustomPort",
-    "description": "Click in Geometry Dash using your mouse scroll wheel (GD 2.2091 port).",
+    "description": "Smooth time-based scroll clicking for Geometry Dash 2.2091.",
     "settings": {
         "enabled": {
             "type": "bool",
             "name": "Enable Scroll Clicking",
-            "description": "Allows using the mouse wheel to trigger jump inputs.",
+            "description": "Allows using the mouse wheel to spam inputs.",
             "default": true
         },
-        "hold-frames": {
+        "hold-ms": {
             "type": "int",
-            "name": "Hold Interval (Frames)",
-            "description": "How many frames the button stays held per scroll tick.",
-            "default": 2,
-            "min": 1,
-            "max": 30
+            "name": "Hold Duration (ms)",
+            "description": "How many milliseconds the button stays held per click (25 ms = balanced wave spam).",
+            "default": 25,
+            "min": 5,
+            "max": 200
         },
-        "release-frames": {
+        "release-ms": {
             "type": "int",
-            "name": "Release Interval (Frames)",
-            "description": "How many frames the button stays released before next click.",
-            "default": 2,
-            "min": 1,
-            "max": 30
+            "name": "Release Duration (ms)",
+            "description": "How many milliseconds the button stays released between clicks.",
+            "default": 25,
+            "min": 5,
+            "max": 200
         },
         "work-in-editor": {
             "type": "bool",
