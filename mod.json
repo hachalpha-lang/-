@@ -8,9 +8,9 @@
     },
     "id": "custom.scroll_clicking",
     "name": "Scroll Clicking",
-    "version": "v2.3.0",
+    "version": "v2.4.0",
     "developer": "CustomPort",
-    "description": "Smooth time-based scroll clicking for Geometry Dash 2.2091.",
+    "description": "Ultra-smooth 50 CPS scroll clicking for Geometry Dash 2.2091.",
     "settings": {
         "enabled": {
             "type": "bool",
@@ -21,17 +21,17 @@
         "hold-ms": {
             "type": "int",
             "name": "Hold Duration (ms)",
-            "description": "How many milliseconds the button stays held per click (25 ms = balanced wave spam).",
-            "default": 25,
-            "min": 5,
+            "description": "Milliseconds the button stays held per click (10 ms + 10 ms = 50 CPS).",
+            "default": 10,
+            "min": 1,
             "max": 200
         },
         "release-ms": {
             "type": "int",
             "name": "Release Duration (ms)",
-            "description": "How many milliseconds the button stays released between clicks.",
-            "default": 25,
-            "min": 5,
+            "description": "Milliseconds the button stays released between clicks (10 ms + 10 ms = 50 CPS).",
+            "default": 10,
+            "min": 1,
             "max": 200
         },
         "work-in-editor": {
